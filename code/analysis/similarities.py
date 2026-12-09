@@ -2,6 +2,7 @@ import pandas as pd
 from sentence_transformers import SentenceTransformer
 from nltk import tokenize
 from rank_bm25 import BM25Okapi
+import numpy as np
 
 user_file = "../../in/users.csv"
 content_file = "../../in/content.csv"
@@ -51,7 +52,9 @@ for user in user_adhd_sample["id"].tolist() + user_control_sample["id"].tolist()
         similarity_scores = st_model.similarity(question_embeddings[i], user_embeddings) 
 
         user_data[f"similarity_q{i+1}"] = similarity_scores
-        user_data[f"similarity_median_q{i+1}"] = np.median(similarity_scores[0]) if len(similarity_scores[0]) > 0 else None
+        scores = similarity_scores[0].detach().cpu().numpy()
+        user_data[f"similarity_q{i+1}"] = scores
+        user_data[f"similarity_median_q{i+1}"] = float(np.median(scores)) if scores.size > 0 else None
 
     user_similarities.append(user_data)
 
